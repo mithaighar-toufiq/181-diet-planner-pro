@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#181 Diet Planner Pro — Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#fffdf6" stroke="#1e5631" stroke-width="3"/><circle cx="24" cy="26" r="10.5" fill="none" stroke="#c75b39" stroke-width="2.4"/><path d="M24 9c0-3 2-5 5-5 0 3.4-1.8 5.4-5 5Z" fill="#1e5631"/><path d="M24 9c-1-2.6-3.4-4-6-3.6C18.6 8.6 21 9.6 24 9Z" fill="#7fb069"/></svg>
+    <div>
+      <h1>ThaliPlan</h1>
+      <p class="sub">#181 · Diet Planner Pro · <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-stats">
+    <div><strong id="statKcal">0</strong><span>Planned kcal today</span></div>
+    <div><strong id="statProtein">0g</strong><span>Protein planned</span></div>
+    <div><strong id="statWater">0/8</strong><span>Water glasses</span></div>
+  </div>
+</header>
+
+<div class="banner">General nutrition information only — not medical advice and not a substitute for a doctor or registered dietitian. Calorie and macro values are approximate per serving and vary a lot by recipe, oil and portion size. If you have diabetes, kidney, heart or any other condition, get a personal plan from a professional. Sample data is marked as sample; everything stays in your browser.</div>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab active" data-tab="plan">Meal Plan</button>
+  <button type="button" class="tab" data-tab="foods">Food Database</button>
+  <button type="button" class="tab" data-tab="calc">Calorie Calculator</button>
+  <button type="button" class="tab" data-tab="grocery">Grocery + Water</button>
+</nav>
+
+<main>
+  <!-- MEAL PLAN -->
+  <section id="tab-plan" class="tabpage active">
+    <div class="toolbar panel-lite">
+      <label class="inline">Goal
+        <select id="genGoal">
+          <option value="loss">Weight loss</option>
+          <option value="maintain" selected>Maintain</option>
+          <option value="muscle">Muscle gain</option>
+        </select>
+      </label>
+      <label class="inline">Diet type
+        <select id="genDiet">
+          <option value="veg" selected>Vegetarian</option>
+          <option value="egg">Eggitarian (veg + egg)</option>
+          <option value="non-veg">Non-vegetarian</option>
+        </select>
+      </label>
+      <label class="inline">Daily target (kcal)
+        <input id="targetKcal" type="number" min="1000" max="5000" step="50" value="2000">
+      </label>
+      <button type="button" class="btn primary" id="btnGenerate">Generate sample day</button>
+      <button type="button" class="btn" id="btnClearDay">Clear day</button>
+    </div>
+    <p class="error" id="genError" role="alert"></p>
+    <p class="muted small">The generator picks sample meals from the food database to come near your target. It is a starting point to edit, not a prescribed diet.</p>
+
+    <div class="totals panel">
+      <div class="totals-head">
+        <h2>Day totals</h2>
+        <span id="totalsText" class="muted"></span>
+      </div>
+      <div class="progress"><div id="kcalBar" class="progress-fill"></div></div>
+      <div id="macroBars"></div>
+    </div>
+
+    <div id="mealSections" class="meal-grid"></div>
+
+    <div class="split">
+      <form class="panel" id="savePlanForm">
+        <h2>Save this day as a plan</h2>
+        <label>Plan name *<input id="fSaveName" type="text" maxlength="60" placeholder="e.g. Veg maintain - Monday"></label>
+        <p class="error" id="saveError" role="alert"></p>
+        <button type="submit" class="btn primary">Save plan</button>
+      </form>
+      <section class="panel">
+        <h2>Saved plans</h2>
+        <div id="savedPlans" class="list"></div>
+        <p class="muted" id="savedEmpty" hidden>No saved plans yet.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- FOODS -->
+  <section id="tab-foods" class="tabpage">
+    <div class="toolbar">
+      <input id="foodSearch" type="search" placeholder="Search food name" aria-label="Search foods">
+      <select id="foodDiet" aria-label="Filter by diet type">
+        <option value="">All diet types</option><option value="veg">Vegetarian</option>
+        <option value="egg">Egg</option><option value="non-veg">Non-vegetarian</option>
+      </select>
+      <select id="foodCat" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="foodSort" aria-label="Sort foods">
+        <option value="name">Sort: Name A-Z</option>
+        <option value="kcal-asc">Sort: Kcal low first</option>
+        <option value="kcal-desc">Sort: Kcal high first</option>
+        <option value="protein-desc">Sort: Protein high first</option>
+      </select>
+      <button type="button" class="btn primary" id="btnToggleFoodForm">Add food</button>
+    </div>
+
+    <form id="foodForm" class="panel form-panel" hidden>
+      <h2 id="foodFormTitle">Add custom food</h2>
+      <div class="grid-form">
+        <label>Name *<input id="fFoodName" type="text" maxlength="60" placeholder="e.g. Methi Thepla (2 pc)"></label>
+        <label>Category
+          <select id="fFoodCat"><option>Breakfast</option><option>Main</option><option>Snack</option><option>Fruit</option><option>Drink</option><option>Dairy</option></select>
+        </label>
+        <label>Diet type
+          <select id="fFoodDiet"><option value="veg">Vegetarian</option><option value="egg">Egg</option><option value="non-veg">Non-vegetarian</option></select>
+        </label>
+        <label>Serving description<input id="fFoodServing" type="text" maxlength="40" placeholder="e.g. 1 plate"></label>
+        <label>Kcal per serving *<input id="fFoodKcal" type="number" min="0" max="2000" step="1"></label>
+        <label>Protein (g) *<input id="fFoodProtein" type="number" min="0" max="200" step="0.5"></label>
+        <label>Carbs (g) *<input id="fFoodCarbs" type="number" min="0" max="300" step="0.5"></label>
+        <label>Fat (g) *<input id="fFoodFat" type="number" min="0" max="200" step="0.5"></label>
+      </div>
+      <p class="error" id="foodError" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="btn primary">Save food</button>
+        <button type="button" class="btn" id="btnCancelFood">Cancel</button>
+      </div>
+    </form>
+
+    <p class="muted" id="foodCount"></p>
+    <div id="foodGrid" class="card-grid"></div>
+    <p class="muted" id="foodEmpty" hidden>No food matches. Try clearing search or filters.</p>
+  </section>
+
+  <!-- CALC -->
+  <section id="tab-calc" class="tabpage">
+    <div class="split">
+      <form class="panel" id="calcForm">
+        <h2>Calorie and macro estimate</h2>
+        <div class="grid-form">
+          <label>Height (cm) *<input id="fHeight" type="number" min="100" max="250" step="0.1" placeholder="e.g. 170"></label>
+          <label>Weight (kg) *<input id="fWeight" type="number" min="25" max="350" step="0.1" placeholder="e.g. 68"></label>
+          <label>Age (years) *<input id="fAge" type="number" min="10" max="100" step="1" placeholder="e.g. 28"></label>
+          <label>Sex (for BMR formula)
+            <select id="fSex"><option value="male">Male</option><option value="female">Female</option></select>
+          </label>
+          <label>Activity level
+            <select id="fActivity">
+              <option value="1.2">Sedentary (desk work)</option>
+              <option value="1.375">Light (1-3 days/week)</option>
+              <option value="1.55" selected>Moderate (3-5 days/week)</option>
+              <option value="1.725">Active (6-7 days/week)</option>
+              <option value="1.9">Athlete (physical job + training)</option>
+            </select>
+          </label>
+          <label>Goal
+            <select id="fGoal">
+              <option value="loss">Weight loss (-400 kcal)</option>
+              <option value="maintain" selected>Maintain</option>
+              <option value="muscle">Muscle gain (+300 kcal)</option>
+            </select>
+          </label>
+        </div>
+        <p class="error" id="calcError" role="alert"></p>
+        <button type="submit" class="btn primary">Calculate estimate</button>
+        <p class="muted small">BMR uses the Mifflin-St Jeor equation. Estimates only — individual needs vary. Very low calorie targets can be unsafe without medical supervision.</p>
+      </form>
+      <section class="panel" id="calcResult">
+        <h2>Your estimate</h2>
+        <p class="muted">Fill the form and calculate. Results appear here, and you can send the target to the meal planner.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- GROCERY + WATER -->
+  <section id="tab-grocery" class="tabpage">
+    <div class="split">
+      <section class="panel">
+        <h2>Grocery list</h2>
+        <div class="row">
+          <button type="button" class="btn primary" id="btnGenGrocery">Generate from meal plan</button>
+          <button type="button" class="btn" id="btnClearDone">Clear ticked items</button>
+        </div>
+        <form id="groceryForm" class="row" style="margin-top:14px">
+          <input id="fGroceryName" type="text" maxlength="60" placeholder="Add item, e.g. Curd 400g" style="flex:1">
+          <button type="submit" class="btn">Add</button>
+        </form>
+        <p class="error" id="groceryError" role="alert"></p>
+        <div id="groceryList" class="list"></div>
+        <p class="muted" id="groceryEmpty" hidden>List is empty. Generate it from your meal plan or add items manually.</p>
+      </section>
+      <section class="panel">
+        <h2>Water tracker</h2>
+        <p class="muted">General hydration reminder only — needs vary by weather, activity and health. A common reference is about 2 litres a day for many adults; follow your doctor's advice if you have a fluid restriction.</p>
+        <div class="water-big"><span id="waterCount">0</span><span class="muted"> / </span><span id="waterTargetText">8</span><span class="muted"> glasses today (1 glass = 250 ml)</span></div>
+        <div class="progress"><div id="waterBar" class="progress-fill water"></div></div>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="btn primary" id="btnWaterPlus">Add 1 glass</button>
+          <button type="button" class="btn" id="btnWaterMinus">Remove 1</button>
+          <button type="button" class="btn" id="btnWaterReset">Reset today</button>
+          <label class="inline">Daily target
+            <select id="waterTarget">
+              <option value="6">6 glasses</option>
+              <option value="8" selected>8 glasses</option>
+              <option value="10">10 glasses</option>
+              <option value="12">12 glasses</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted small" id="waterNote"></p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>ThaliPlan — approximate nutrition values; your data stays in this browser (localStorage).</span>
+  <strong>Built by MITHAIGHAR TOUFIQ</strong>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
