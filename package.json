@@ -1,0 +1,15 @@
+{
+  "name": "181-diet-planner-pro",
+  "version": "1.0.0",
+  "description": "Indian food database, saved meal plans with nutrition totals, water tracker and calorie calculator, backed by a real REST API.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "MITHAIGHAR TOUFIQ",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
